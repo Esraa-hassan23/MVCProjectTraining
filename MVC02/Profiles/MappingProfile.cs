@@ -1,0 +1,46 @@
+﻿using AutoMapper;
+using MVC02.Entities;
+using MVC02.ViewModels;
+
+namespace MVC02.Profiles
+{
+    public class MappingProfile :Profile
+    {
+        public MappingProfile()
+        {
+            MemberMapping();
+        }
+
+        private void MemberMapping()
+        {
+            CreateMap<Member, MemberViewModel>().
+                ForMember(dest => dest.Gender, options => options.MapFrom(src => src.Gender.ToString()));
+
+
+            CreateMap<Member, MemberDetailsViewModel>().
+                ForMember(dest => dest.Address,
+                opt => opt.MapFrom(src => $"{src.Address.City} - {src.Address.Street} - {src.Address.BuildingNumber}")).
+                ForMember(dest => dest.PlanName,
+                opt => opt.MapFrom(src => src.MemberSubscriptions.Select(m => m.Plan.Name).FirstOrDefault())).
+                ForMember(dest => dest.MembershipStartDate,
+                opt => opt.MapFrom(src => src.MemberSubscriptions.Any() ? src.MemberSubscriptions.First().StartDate.ToShortDateString() : null)).
+                ForMember(dest => dest.MembershipEndDate,
+                opt => opt.MapFrom(src => src.MemberSubscriptions.Any() ? src.MemberSubscriptions.First().EndDate.ToShortDateString() : null)).
+                ForMember(dest => dest.DateOfBirth,
+                opt => opt.MapFrom(src => src.DOB.ToShortDateString())).
+                ForMember(dest=>dest.MembershipStatus , opt=>opt.Ignore());
+
+            CreateMap<CreateMemberViewModel, Member>().
+                ForMember(dest => dest.Address,
+                opt => opt.MapFrom(src => new Address()
+                {
+                    City = src.City,
+                    Street = src.Street,
+                    BuildingNumber = src.BuildingNumber
+                }));
+               
+
+                
+}
+        }
+    }
