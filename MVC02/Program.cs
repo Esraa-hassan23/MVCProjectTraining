@@ -1,3 +1,12 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using MVC02.Context;
+using MVC02.Interfaces;
+using MVC02.Profiles;
+using MVC02.Repository;
+using MVC02.Services.Classes;
+using MVC02.Services.Interfaces;
+
 namespace MVC02
 {
     public class Program
@@ -9,7 +18,36 @@ namespace MVC02
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            //registration dbContext
+
+            builder.Services.AddDbContext<GymDbContext>(options =>
+            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+            );
+
+            //builder.Services.AddDbContext<GymDbContext>(options =>
+            //options.UseSqlServer(builder.Configuration.GetSection("ConnectionStrings0")["DefaultConnection"])
+            //);
+
+          //  builder.Services.AddDbContext<GymDbContext>(options =>
+          //options.UseSqlServer(builder.Configuration["ConnectionStrings0 : DefaultConnection"]));
+            
+
+
+
+            //builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
+
+
+
+
             var app = builder.Build();
+
+
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -33,4 +71,6 @@ namespace MVC02
             app.Run();
         }
     }
+
+
 }
