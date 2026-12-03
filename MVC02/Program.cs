@@ -2,7 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MVC02.Context;
 using MVC02.Interfaces;
+using MVC02.Profiles;
 using MVC02.Repository;
+using MVC02.Services.Classes;
+using MVC02.Services.Interfaces;
 
 namespace MVC02
 {
@@ -32,8 +35,12 @@ namespace MVC02
 
 
             //builder.Services.AddScoped<IPlanRepository, PlanRepository>();
-            builder.Services.AddKeyedScoped<IPlanRepository, PlanRepository>("planRepo");
-            builder.Services.AddKeyedScoped<IMemberShipRepository, MemberShipRepository>("MembershipRepo");
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
 
 
 
