@@ -34,7 +34,7 @@ namespace MVC02.Controllers
 
         public async Task<IActionResult> Details(int id , CancellationToken ct = default!)
         {
-            var member =await _MemberService.GetMemberByIdAsync(id, ct);
+            var member =await _MemberService.GetMemberDetailsAsync(id, ct);
             if(member is null)
             {
                 TempData["ErrorMessage"] = "Member Not Found";
@@ -63,7 +63,6 @@ namespace MVC02.Controllers
             else
             {
                 ModelState.AddModelError("", "Member Failed to be Added");
-                TempData["ErrorMessage"] = "Error Happened";
                 return View(model);
             }
 
@@ -71,6 +70,86 @@ namespace MVC02.Controllers
 
         #endregion
 
-       
+        #region Update
+
+        [HttpGet]
+        public async Task <IActionResult> Edit([FromRoute] int id ,CancellationToken ct= default!)
+        {
+            var viewModel = await _MemberService.GetMemberToUpdateAsync(id, ct);
+            if (viewModel is null)
+            {
+                TempData["ErrorMessage"] = "Member By this Id is Not Found!";
+                return RedirectToAction(nameof(Index));
+
+            }
+            else 
+            {
+                TempData["SuccessMessage"] = "Member is Found Successfully";
+                return View(viewModel);
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+
+        public async Task<IActionResult> Edit ([FromRoute] int id , EditMemberViewModel viewModel,CancellationToken ct = default !)
+        {
+            if (!ModelState.IsValid) return View(viewModel);
+
+            if(await _MemberService.UpdateMemberAsync(id, viewModel, ct))
+            {
+                TempData["SuccessMessage"] = "Member Updated Successfully";
+                return RedirectToAction(nameof(Index));
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, "Member Can't be Updated");
+                return View(viewModel);
+            }
+
+        }
+
+        #endregion
+
+        #region delete
+
+        [HttpGet]
+        public async Task<IActionResult> Delete([FromRoute] int id , CancellationToken ct = default!)
+        {
+            var member =await _MemberService.GetMemberDetailsAsync(id, ct);
+            if(member is null)
+            {
+                TempData["ErrorMessage"] = "Member By this Id is Not Found";
+                return RedirectToAction(nameof(Index));
+            }
+            else
+            {
+                TempData["SuccessMessage"] = "Member is Found Successfully";
+                return View(member);
+
+
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute]int id , CancellationToken ct = default!)
+        {
+          var isDeleted =  await _MemberService.RemoveMemberAsync(id, ct);
+            if (!isDeleted)
+            {
+                TempData["ErrorMessage"] = "Member Failed to be deleted!";
+            }
+            else
+            {
+                TempData["SuccessMessage"] = "Member Deleted Successfully";
+            }
+            return RedirectToAction(nameof(Index));
+
+        }
+        #endregion
+
+
     }
 }

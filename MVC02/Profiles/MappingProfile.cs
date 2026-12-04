@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MVC02.Entities;
 using MVC02.ViewModels;
+using MVC02.ViewModels.Membership;
 
 namespace MVC02.Profiles
 {
@@ -9,6 +10,7 @@ namespace MVC02.Profiles
         public MappingProfile()
         {
             MemberMapping();
+            MembershipMapping();
         }
 
         private void MemberMapping()
@@ -38,9 +40,47 @@ namespace MVC02.Profiles
                     Street = src.Street,
                     BuildingNumber = src.BuildingNumber
                 }));
-               
 
+            CreateMap<Member, EditMemberViewModel>().
+                ForMember(dest => dest.City,
+                opt => opt.MapFrom(src => src.Address.City)).
+                    ForMember(dest => dest.Street,
+                opt => opt.MapFrom(src => src.Address.Street)).
+                ForMember(dest => dest.BuildingNumber,
+                opt => opt.MapFrom(src => src.Address.BuildingNumber));
+
+            CreateMap<EditMemberViewModel, Member>(). // important note
+                ForMember(dest => dest.Name, opt => opt.Ignore()).AfterMap((src, dest) =>
+                {
+                    dest.Address.City = src.City;
+                    dest.Address.Street = src.Street;
+                    dest.Address.BuildingNumber = src.BuildingNumber;
+
+                    dest.UpdatedAt = DateTime.Now;
+                });
                 
-}
+            
+            
+         
+
+            }
+
+       private void MembershipMapping()
+        {
+            CreateMap<MemberShip, MembershipViewModel>().
+                ForMember(dest => dest.MemberName,
+                opt => opt.MapFrom(src => src.Member.Name)).
+                ForMember(dest => dest.PlanName,
+                opt => opt.MapFrom(src => src.Plan.Name));
+
+        }
+
+
+
+
+
+
+
+
         }
     }

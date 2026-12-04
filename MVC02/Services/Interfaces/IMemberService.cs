@@ -1,12 +1,17 @@
-﻿using MVC02.ViewModels;
+﻿using Microsoft.AspNetCore.Mvc;
+using MVC02.ViewModels;
 
 namespace MVC02.Services.Interfaces
 {
     public interface IMemberService 
     {
         Task<IEnumerable<MemberViewModel>> GetAllMemberAsync(CancellationToken ct = default!);
-        Task<MemberDetailsViewModel?> GetMemberByIdAsync(int id, CancellationToken ct = default!);
+        Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int id, CancellationToken ct = default!);
         Task<bool> CreateMemberASync(CreateMemberViewModel model, CancellationToken ct = default!);
+        Task<EditMemberViewModel?> GetMemberToUpdateAsync([FromRoute] int id, CancellationToken ct = default!);
 
+        Task<bool> UpdateMemberAsync([FromRoute] int id, EditMemberViewModel viewModel, CancellationToken ct = default!);
+
+        Task<bool> RemoveMemberAsync(int id, CancellationToken ct = default!);
     }
 }
