@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using MVC02.Context;
+using MVC02.Extensions;
 using MVC02.Interfaces;
 using MVC02.Profiles;
 using MVC02.Repository;
@@ -11,7 +11,7 @@ namespace MVC02
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -28,15 +28,17 @@ namespace MVC02
             //options.UseSqlServer(builder.Configuration.GetSection("ConnectionStrings0")["DefaultConnection"])
             //);
 
-          //  builder.Services.AddDbContext<GymDbContext>(options =>
-          //options.UseSqlServer(builder.Configuration["ConnectionStrings0 : DefaultConnection"]));
-            
+            //  builder.Services.AddDbContext<GymDbContext>(options =>
+            //options.UseSqlServer(builder.Configuration["ConnectionStrings0 : DefaultConnection"]));
+
 
 
 
             //builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
@@ -47,6 +49,7 @@ namespace MVC02
 
             var app = builder.Build();
 
+           await app.MigrateAndSeedAsync(); //extensionMethod
 
 
             // Configure the HTTP request pipeline.

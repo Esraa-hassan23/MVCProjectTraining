@@ -6,20 +6,27 @@ using MVC02.Interfaces;
 
 namespace MVC02.Repository
 {
-    public class MemberShipRepository : IMemberShipRepository
+    public class MemberShipRepository : GenericRepository<MemberShip> , IMemberShipRepository
     {
         private readonly GymDbContext _DbContext;
-       public MemberShipRepository(GymDbContext dbContext)
+       public MemberShipRepository(GymDbContext dbContext):base(dbContext)
         {
             _DbContext = dbContext;
         }
 
-        public async Task<bool> AnyAsync(Expression<Func<MemberShip, bool>> predicate, CancellationToken ct)
+        public async Task<IEnumerable<MemberShip>> GetAllMembershipWithMemberAndPlanAsync
+            (Expression<Func<MemberShip, bool>>? predicate = null, CancellationToken ct = default)
         {
-            return await _DbContext.MemberShips.AnyAsync(predicate, ct);
+            IQueryable<MemberShip> query = _DbContext.MemberShips.AsNoTracking().
+                                               Include(m => m.Plan).
+                                               Include(m => m.Member);
+
+            if(predicate is not null)
+            {
+                query.Where(predicate);
+            }
+
+            return await query.OrderBy(m => m.StartDate).ToListAsync(ct);
         }
-
-       
-
     }
 }

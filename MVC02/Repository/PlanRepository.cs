@@ -15,27 +15,19 @@ namespace MVC02.Repository
             _DbContext = dbContext;
         }
 
-        public async Task<Plan?> FindPlanByIdAsync(int id, CancellationToken ct)
+        public async Task<Plan?> FindPlanByIdAsync(int id, CancellationToken ct = default)
         {
             return await _DbContext.Plans.FindAsync([id], ct);
         }
 
-        public async Task<IEnumerable<Plan>> GetAllPlansAsync(CancellationToken ct =default)
+        public async Task<IEnumerable<Plan>> GetAllPlansAsync(CancellationToken ct = default)
         {
             return await _DbContext.Plans.AsNoTracking().ToListAsync(ct);
         }
 
         public async Task<int> UpdatedPlanAsync(CancellationToken ct)
         {
-            try
-            {
-                 return await _DbContext.SaveChangesAsync(ct);
-            }
-            catch ( DbUpdateException ex)
-            {
-                Console.WriteLine(ex.Message);
-                return 0 ;
-            }
+            return await _DbContext.SaveChangesAsync(ct);
         }
     }
 }
