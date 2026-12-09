@@ -8,5 +8,9 @@ namespace MVC02.Interfaces
     {
         Task<IEnumerable<MemberShip>> GetAllMembershipWithMemberAndPlanAsync
            (Expression<Func<MemberShip, bool>>? predicate = null, CancellationToken ct = default!);
+
+
+        Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default!);
+
     }
 }

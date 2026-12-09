@@ -1,21 +1,14 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using MVC02.Entities.Enums;
 
-namespace MVC02.ViewModels
+namespace MVC02.ViewModels.Trainer
 {
-    public class EditMemberViewModel
+    public class EditTainerViewModel
     {
         public int Id { get; set; }
 
+
         public string Name { get; set; } = default!;
-
-
-
-        [Required(ErrorMessage = "Phone Field is Required!")]
-        [DataType(DataType.PhoneNumber)]
-        [RegularExpression(@"^01[0125][0-9]{8}$",
-         ErrorMessage = "Please enter a valid Egyptian phone number.")]
-        public string Phone { get; set; } = default!;
 
 
 
@@ -23,6 +16,15 @@ namespace MVC02.ViewModels
         [StringLength(100, ErrorMessage = "Email shouldn't exceed 100 chars")]
         [EmailAddress(ErrorMessage = " Inappropriate Email Foramt")]
         public string Email { get; set; } = default!;
+
+
+
+
+        [Required(ErrorMessage = "Phone Field is Required!")]
+        [DataType(DataType.PhoneNumber)]
+        [RegularExpression(@"^01[0125][0-9]{8}$",
+    ErrorMessage = "Please enter a valid Egyptian phone number.")]
+        public string Phone { get; set; } = default!;
 
 
 
@@ -43,5 +45,13 @@ namespace MVC02.ViewModels
         [Range(1, 9000, ErrorMessage = "Building No. range must be between 1 - 9000")]
         [Display(Name = "Building No.")]
         public int BuildingNumber { get; set; } = default!;
+
+
+
+
+        [Required(ErrorMessage = "Speciality Field is Required")]
+        [EnumDataType(typeof(Specialities), ErrorMessage = "Speciality Field is Mandatory (Boxing - Yoga - General Fitness - Cross Fitness)")]
+        public Specialities Specialties { get; set; }
+
     }
 }

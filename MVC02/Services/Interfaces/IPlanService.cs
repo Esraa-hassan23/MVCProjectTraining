@@ -1,4 +1,4 @@
-﻿using MVC02.ViewModels;
+﻿using MVC02.ViewModels.Plan;
 
 namespace MVC02.Services.Interfaces
 {

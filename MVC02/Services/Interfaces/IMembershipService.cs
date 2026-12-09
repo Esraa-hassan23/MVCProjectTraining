@@ -9,5 +9,13 @@ namespace MVC02.Services.Interfaces
         Task<bool> AnyAsync(Expression<Func<MemberShip, bool>> predicate, CancellationToken ct);
 
         Task<IEnumerable<MembershipViewModel>> GetAllMembershipsAsync(CancellationToken ct = default!);
+
+        Task<bool> CreateMembershipAsync(CreateMembershipViewModel model, CancellationToken ct = default!);
+
+        Task<IEnumerable<PlanSelectListViewModel>> LoadPlanSelectListAsync(CancellationToken ct = default!);
+        Task<IEnumerable<MemberSelectListViewModel>> LoadMemberSelectListAsync(CancellationToken ct = default!);
+
+        Task<bool> CancelMembershipAsync(int memberId, CancellationToken ct = default!);
+
     }
 }

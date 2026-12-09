@@ -1,10 +1,16 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using MVC02.Entities.Enums;
 
-namespace MVC02.ViewModels
+namespace MVC02.ViewModels.Member
 {
     public class CreateMemberViewModel
     {
+        [Required(ErrorMessage = "Photo Field is Required!")]
+        [Display(Name="Member Profile Photo")]
+
+        public IFormFile PhotoFile { get; set; } = default!;
+
+
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Name Field is Required!")]

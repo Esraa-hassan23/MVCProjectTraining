@@ -8,6 +8,8 @@ namespace MVC02.Interfaces
     {
         Task<Member?> GetMemberByIdWithMembershipStatusAsync(int id, CancellationToken ct = default!);
 
+        Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default!);
+
        
 
 

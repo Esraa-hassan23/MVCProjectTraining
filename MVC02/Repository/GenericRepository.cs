@@ -69,5 +69,9 @@ namespace MVC02.Repository
             }
         }
 
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken ct = default!)
+        {
+            return predicate is null ? await entity.CountAsync(ct) : await entity.CountAsync(predicate, ct);
+        }
     }
 }
