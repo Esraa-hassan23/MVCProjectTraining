@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MVC02.ViewModels;
+using MVC02.ViewModels.Member;
 
 namespace MVC02.Services.Interfaces
 {
@@ -13,5 +13,7 @@ namespace MVC02.Services.Interfaces
         Task<bool> UpdateMemberAsync([FromRoute] int id, EditMemberViewModel viewModel, CancellationToken ct = default!);
 
         Task<bool> RemoveMemberAsync(int id, CancellationToken ct = default!);
+
+        Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default!);
     }
 }

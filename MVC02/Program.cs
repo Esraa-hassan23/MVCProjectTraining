@@ -42,10 +42,14 @@ namespace MVC02
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<IAnalyticService, AnalyticService>();
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
             builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
 
 
-
+           
 
             var app = builder.Build();
 

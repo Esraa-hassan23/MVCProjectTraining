@@ -1,6 +1,6 @@
 ﻿using MVC02.Interfaces;
 using MVC02.Services.Interfaces;
-using MVC02.ViewModels;
+using MVC02.ViewModels.Plan;
 
 namespace MVC02.Services.Classes
 {
@@ -95,8 +95,8 @@ namespace MVC02.Services.Classes
             plan.IsActive = !plan.IsActive;
             plan.UpdatedAt = DateTime.Now;
 
-             await _PlanRepo.UpdatedPlanAsync(ct);
-            return true;
+          return  await _PlanRepo.UpdatedPlanAsync(ct)>0;
+            
         }
     }
 }

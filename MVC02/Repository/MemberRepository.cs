@@ -27,10 +27,8 @@ namespace MVC02.Repository
 
         }
 
-
-
-
-
-
+        public async Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)=>
+                  await _DbContext.Members.Where(m => m.Id == memberId).Select(m => m.Photo).FirstOrDefaultAsync();
+       
     }
 }

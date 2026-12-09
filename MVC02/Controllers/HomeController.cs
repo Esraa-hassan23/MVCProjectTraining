@@ -1,21 +1,24 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using MVC02.Models;
+using MVC02.Services.Interfaces;
 
 namespace MVC02.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly IAnalyticService _analyticService;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger , IAnalyticService analyticService)
         {
             _logger = logger;
+           _analyticService = analyticService;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index(CancellationToken ct = default!)
         {
-            return View();
+            return View( await _analyticService.GetAnalyticDataAsync(ct));
         }
 
         public IActionResult Privacy()

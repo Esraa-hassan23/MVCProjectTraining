@@ -1,4 +1,4 @@
-﻿namespace MVC02.ViewModels
+﻿namespace MVC02.ViewModels.Member
 {
     public class MemberDetailsViewModel :MemberViewModel
     {

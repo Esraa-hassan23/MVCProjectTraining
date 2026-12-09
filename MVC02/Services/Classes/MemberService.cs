@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MVC02.Entities;
 using MVC02.Interfaces;
 using MVC02.Services.Interfaces;
-using MVC02.ViewModels;
+using MVC02.ViewModels.Member;
 
 namespace MVC02.Services.Classes
 {
@@ -12,12 +12,17 @@ namespace MVC02.Services.Classes
         private readonly IMemberRepository _MemberRepo;
         private readonly IMapper _Mapper;
         private readonly IMemberShipRepository _MembershipRepo;
+        private readonly IAttachmentService _attachmentService;
+        private const string PhotoFolderName = "MemberPictures";
 
-        public MemberService(IMemberRepository MemberRepo, IMapper mapper , IMemberShipRepository MembershipRepo)
+
+        public MemberService(IMemberRepository MemberRepo, IMapper mapper ,
+            IMemberShipRepository MembershipRepo,IAttachmentService attachmentService)
         {
             _MemberRepo = MemberRepo;
             _Mapper = mapper;
             _MembershipRepo = MembershipRepo;
+           _attachmentService = attachmentService;
         }
         public async Task<IEnumerable<MemberViewModel>> GetAllMemberAsync(CancellationToken ct = default!)
         {
@@ -57,9 +62,26 @@ namespace MVC02.Services.Classes
 
             if (await _MemberRepo.AnyAsync(m => m.Email == model.Email)) return false;
 
-            var member = _Mapper.Map<Member>(model); 
 
-            return await _MemberRepo.AddAsync(member, ct) > 0;
+            await using var photoStream = model.PhotoFile.OpenReadStream();
+
+            var photo =await _attachmentService.UploadAsync(photoStream, PhotoFolderName, model.PhotoFile.FileName,ct);
+
+            if (string.IsNullOrEmpty(photo)) return false;
+
+            var member = _Mapper.Map<Member>(model);
+            member.Photo = photo;
+
+
+            var result =  await _MemberRepo.AddAsync(member, ct) > 0;
+
+            if (!result)
+            {
+                _attachmentService.Delete(PhotoFolderName, photo);
+                return result;
+            }
+
+            return result;
 
 
         }
@@ -100,8 +122,19 @@ namespace MVC02.Services.Classes
             var hasActiveMembership =await _MembershipRepo.AnyAsync(m => m.MemberId == member.Id && m.EndDate > DateTime.Now ,ct);
             if (hasActiveMembership) return false;
 
-         return  await _MemberRepo.DeleteAsync(member, ct) > 0 ;
+         var result =   await _MemberRepo.DeleteAsync(member, ct) > 0 ;
 
+            if(result && member.Photo is not null)
+            {
+                _attachmentService.Delete(PhotoFolderName, member.Photo);
+            }
+            return result;
+
+        }
+
+        public async Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await _MemberRepo.GetMemberPhotoAsync(memberId, ct);
         }
     }
 }

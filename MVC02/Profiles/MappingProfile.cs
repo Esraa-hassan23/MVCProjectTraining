@@ -1,7 +1,8 @@
 ﻿using AutoMapper;
 using MVC02.Entities;
-using MVC02.ViewModels;
+using MVC02.ViewModels.Member;
 using MVC02.ViewModels.Membership;
+using MVC02.ViewModels.Trainer;
 
 namespace MVC02.Profiles
 {
@@ -11,6 +12,7 @@ namespace MVC02.Profiles
         {
             MemberMapping();
             MembershipMapping();
+            TrainerMapping();
         }
 
         private void MemberMapping()
@@ -73,6 +75,64 @@ namespace MVC02.Profiles
                 ForMember(dest => dest.PlanName,
                 opt => opt.MapFrom(src => src.Plan.Name));
 
+            CreateMap<Plan, PlanSelectListViewModel>();
+            CreateMap<Member, MemberSelectListViewModel>();
+
+        }
+
+        private void TrainerMapping()
+        {
+            CreateMap<Trainer, TrainerViewModel>().
+                ForMember(dest => dest.Specialties,
+                opt => opt.MapFrom(src => src.Speciality.ToString())).
+                ForMember(dest => dest.Address,
+                opt => opt.MapFrom(src => $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.City}"));
+
+            CreateMap<Trainer, TrainerDetailsViewModel>().
+                ForMember(dest => dest.Gender,
+                opt => opt.MapFrom(src => src.Gender.ToString())).
+                  ForMember(dest => dest.Specialties,
+                opt => opt.MapFrom(src => src.Speciality.ToString())).
+                 ForMember(dest => dest.DOB,
+                opt => opt.MapFrom(src => src.DOB.ToShortDateString())).
+                 ForMember(dest => dest.HiredDate,
+                opt => opt.MapFrom(src => src.CreatedAt.ToShortDateString())).
+                ForMember(dest => dest.Address,
+                opt => opt.MapFrom(src => $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.City}"));
+
+
+            CreateMap<CreateTrainerViewModel, Trainer>().ForMember(
+                dest => dest.Address, opt => opt.MapFrom(src => new Address()
+                {
+                    City = src.City,
+                    Street = src.Street,
+                    BuildingNumber = src.BuildingNumber
+                })
+                );
+
+            CreateMap<Trainer, EditTainerViewModel>().ForMember(dest => dest.City,
+                opt => opt.MapFrom(src => src.Address.City)).ForMember(dest => dest.Street,
+                opt => opt.MapFrom(src => src.Address.Street)).ForMember(dest => dest.BuildingNumber,
+                opt => opt.MapFrom(src => src.Address.BuildingNumber));
+
+            CreateMap<EditTainerViewModel, Trainer>(). // important note
+             ForMember(dest => dest.Name, opt => opt.Ignore()).
+              ForMember(dest => dest.Speciality,
+        opt => opt.MapFrom(src => src.Specialties)).
+             AfterMap((src, dest) =>
+             {
+                 dest.Address.City = src.City;
+                 dest.Address.Street = src.Street;
+                 dest.Address.BuildingNumber = src.BuildingNumber;
+
+                 dest.UpdatedAt = DateTime.Now;
+             });
+
+
+
+
+
+
         }
 
 
@@ -82,5 +142,6 @@ namespace MVC02.Profiles
 
 
 
-        }
+
+    }
     }

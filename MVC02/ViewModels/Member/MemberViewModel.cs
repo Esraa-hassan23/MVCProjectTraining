@@ -1,6 +1,6 @@
 ﻿using MVC02.Entities.Enums;
 
-namespace MVC02.ViewModels
+namespace MVC02.ViewModels.Member
 {
     public class MemberViewModel
     {

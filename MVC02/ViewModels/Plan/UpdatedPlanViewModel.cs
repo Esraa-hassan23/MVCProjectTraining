@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace MVC02.ViewModels
+namespace MVC02.ViewModels.Plan
 {
     public class UpdatedPlanViewModel
     {

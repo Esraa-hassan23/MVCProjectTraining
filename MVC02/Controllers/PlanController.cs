@@ -5,7 +5,7 @@ using MVC02.Entities;
 using MVC02.Interfaces;
 using MVC02.Repository;
 using MVC02.Services.Interfaces;
-using MVC02.ViewModels;
+using MVC02.ViewModels.Plan;
 
 namespace MVC02.Controllers
 {

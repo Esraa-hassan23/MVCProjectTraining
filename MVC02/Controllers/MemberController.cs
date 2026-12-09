@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MVC02.Services.Interfaces;
-using MVC02.ViewModels;
+using MVC02.ViewModels.Member;
 
 
 
@@ -9,10 +9,12 @@ namespace MVC02.Controllers
     public class MemberController : Controller
     {
         private readonly IMemberService _MemberService;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberController (IMemberService MemberService)
+        public MemberController (IMemberService MemberService ,IAttachmentService attachmentService)
         {
             _MemberService = MemberService;
+           _attachmentService = attachmentService;
         }
 
         #region index
@@ -146,6 +148,22 @@ namespace MVC02.Controllers
                 TempData["SuccessMessage"] = "Member Deleted Successfully";
             }
             return RedirectToAction(nameof(Index));
+
+        }
+        #endregion
+
+        #region Attachment 
+        public async Task<IActionResult> Picture(int id , CancellationToken ct = default!)
+        {
+            var photo = await _MemberService.GetPhotoAsync(id, ct);
+
+            if (string.IsNullOrEmpty(photo)) return NotFound();
+
+            var file = _attachmentService.GetFile("MemberPictures", photo);
+
+            if (file is null) return NotFound();
+
+            return File(file.Value.FileStream, file.Value.ContentType);
 
         }
         #endregion

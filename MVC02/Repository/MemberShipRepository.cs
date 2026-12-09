@@ -28,5 +28,14 @@ namespace MVC02.Repository
 
             return await query.OrderBy(m => m.StartDate).ToListAsync(ct);
         }
+
+        public async Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default)
+        {
+            var query = await _DbContext.MemberShips.
+                Where(m => m.MemberId == memberId && m.EndDate > now).
+                MaxAsync(m => (DateTime?)m.EndDate ,ct);
+
+            return query;
+        }
     }
 }
