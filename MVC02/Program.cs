@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MVC02.Context;
+using MVC02.Entities.Identity;
 using MVC02.Extensions;
 using MVC02.Interfaces;
+using MVC02.MailHelper;
 using MVC02.Profiles;
 using MVC02.Repository;
 using MVC02.Services.Classes;
@@ -44,9 +47,35 @@ namespace MVC02
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<ISessionService, SessionService>();
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
             builder.Services.AddScoped<IAnalyticService, AnalyticService>();
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<IMailService, MailService>();
             builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(opt =>
+            {
+                opt.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                opt.Lockout.MaxFailedAccessAttempts = 5;
+                opt.Password.RequiredLength = 6;
+                opt.User.RequireUniqueEmail = true;
+
+            }
+            ).AddEntityFrameworkStores<GymDbContext>().AddDefaultTokenProviders();
+
+            builder.Services.Configure<DataProtectionTokenProviderOptions>
+                (opt => opt.TokenLifespan = TimeSpan.FromHours(2));
+
+
+            builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
+
+            builder.Services.ConfigureApplicationCookie(opt =>
+            {
+
+                opt.AccessDeniedPath = "/Account/AccessDenied";
+                opt.LoginPath = "/Account/Login";
+
+            });
 
 
            
@@ -67,12 +96,13 @@ namespace MVC02
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
+                pattern: "{controller=Account}/{action=Login}/{id?}")
                 .WithStaticAssets();
 
             app.Run();

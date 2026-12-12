@@ -14,5 +14,7 @@ namespace MVC02.Services.Interfaces
         Task<EditTainerViewModel?> GetTrainerToEditByIdAsync([FromRoute] int id, CancellationToken ct = default!);
 
         Task<bool> UpdateTrainerAsync(int id, EditTainerViewModel model, CancellationToken ct = default!);
+
+        Task<bool> DeleteTrainerAsync(int id, CancellationToken ct = default!);
     }
 }

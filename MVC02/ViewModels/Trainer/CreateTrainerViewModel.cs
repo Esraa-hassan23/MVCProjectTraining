@@ -5,6 +5,10 @@ namespace MVC02.ViewModels.Trainer
 {
     public class CreateTrainerViewModel
     {
+        //[Required(ErrorMessage = "Profile Photo Field is Required!")]
+        //[Display (Name = "Profile Photo")]
+
+        //public IFormFile PhotoFile;
         public int Id { get; set; }
 
 
