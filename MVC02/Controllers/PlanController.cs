@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MVC02.Context;
 using MVC02.Entities;
@@ -9,6 +10,7 @@ using MVC02.ViewModels.Plan;
 
 namespace MVC02.Controllers
 {
+    [Authorize]
     public class PlanController : Controller
     {
         private readonly IPlanService _PlanService;

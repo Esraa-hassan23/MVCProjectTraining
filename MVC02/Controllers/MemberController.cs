@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MVC02.Services.Interfaces;
 using MVC02.ViewModels.Member;
 
@@ -6,6 +7,7 @@ using MVC02.ViewModels.Member;
 
 namespace MVC02.Controllers
 {
+    [Authorize(Roles = "SuperAdmin")]
     public class MemberController : Controller
     {
         private readonly IMemberService _MemberService;

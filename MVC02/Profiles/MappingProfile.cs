@@ -2,6 +2,7 @@
 using MVC02.Entities;
 using MVC02.ViewModels.Member;
 using MVC02.ViewModels.Membership;
+using MVC02.ViewModels.Session;
 using MVC02.ViewModels.Trainer;
 
 namespace MVC02.Profiles
@@ -13,6 +14,7 @@ namespace MVC02.Profiles
             MemberMapping();
             MembershipMapping();
             TrainerMapping();
+            SessionMapping();
         }
 
         private void MemberMapping()
@@ -133,6 +135,11 @@ namespace MVC02.Profiles
 
 
 
+        }
+
+        private void SessionMapping()
+        {
+            CreateMap<Session, SessionViewModel>();
         }
 
 

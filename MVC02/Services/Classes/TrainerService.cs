@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using System.Collections.Immutable;
+using AutoMapper;
 using AutoMapper.Execution;
 using Microsoft.AspNetCore.Mvc;
 using MVC02.Context;
@@ -14,10 +15,14 @@ namespace MVC02.Services.Classes
 
     { private readonly ITrainerRepository _trainerRepo;
         private readonly IMapper _mapper;
+        private readonly IAttachmentService _attachmentService;
+        private const string folderName = "TrainerPictures";
 
-        public TrainerService(ITrainerRepository trainerRepository ,IMapper mapper) {
+        public TrainerService(ITrainerRepository trainerRepository ,
+            IMapper mapper ,IAttachmentService attachmentService) {
             _trainerRepo = trainerRepository;
             _mapper = mapper;
+            _attachmentService = attachmentService;
         }
 
         public async Task<bool> CreateTrainerAsync(CreateTrainerViewModel model, CancellationToken ct = default)
@@ -27,10 +32,33 @@ namespace MVC02.Services.Classes
 
             if (isPhoneNotUnique || isEmailNotUnique) return false;
 
-           var trainer = _mapper.Map<CreateTrainerViewModel, Trainer>(model);
+            // await using var photoStream = model.PhotoFile.OpenReadStream();
+
+            // var photo =await _attachmentService.UploadAsync(photoStream, folderName, model.PhotoFile.FileName, ct);
+
+            // if (string.IsNullOrEmpty(photo)) return false;
+
+            var trainer = _mapper.Map<CreateTrainerViewModel, Trainer>(model);
+
 
             return await _trainerRepo.AddAsync(trainer) > 0;
 
+        }
+
+        public async Task<bool> DeleteTrainerAsync(int id, CancellationToken ct = default)
+        {
+            var trainer =await _trainerRepo.FirstOrDefaultAsync(t => t.Id == id, true, ct);
+
+            if (trainer is null) return false;
+
+            if (trainer.Sessions.Count() > 0)
+            {
+                if (trainer.Sessions.Any(s => s.StartDate > DateTime.Now))
+                    { return false;}
+
+            }
+                var result = await _trainerRepo.DeleteAsync(trainer);
+            return result > 0;
         }
 
         public async Task<IEnumerable<TrainerViewModel>> GetAllTrainersAsync(CancellationToken ct = default)
@@ -68,7 +96,8 @@ namespace MVC02.Services.Classes
 
             if (isPhoneNotUnique || isEmailNotUnique) return false;
 
-           var model = _mapper.Map<EditTainerViewModel, Trainer>(viewModel,trainer);
+            var model = _mapper.Map<EditTainerViewModel, Trainer>(viewModel,trainer);
+            model.UpdatedAt = DateTime.Now;
 
            var result =  await _trainerRepo.UpdateAsync(ct) > 0;
 

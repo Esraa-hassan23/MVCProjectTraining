@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MVC02.Services.Interfaces;
 using MVC02.ViewModels.Trainer;
 
 namespace MVC02.Controllers
 {
+    [Authorize(Roles = "SuperAdmin")]
     public class TrainerController : Controller
     {
         private readonly ITrainerService _trainerService;
@@ -13,13 +15,16 @@ namespace MVC02.Controllers
         }
 
         #region read
+
+        //all
         public async Task<IActionResult> Index(CancellationToken ct = default!) => View(await _trainerService.GetAllTrainersAsync(ct));
 
-        public async Task<IActionResult> Details([FromRoute] int id , CancellationToken ct = default!)
+        //details
+        public async Task<IActionResult> Details([FromRoute] int id, CancellationToken ct = default!)
         {
             var trainer = await _trainerService.GetTrainerDetailsByIdAsync(id, ct);
 
-            if(trainer is null)
+            if (trainer is null)
             {
                 TempData["ErrorMessage"] = "No Trainer Found by this Id";
                 return RedirectToAction(nameof(Index));
@@ -39,11 +44,11 @@ namespace MVC02.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(CreateTrainerViewModel model , CancellationToken ct= default!)
+        public async Task<IActionResult> Create(CreateTrainerViewModel model, CancellationToken ct = default!)
         {
             if (!ModelState.IsValid) return View(model);
 
-           var isTrainerAdded = await _trainerService.CreateTrainerAsync(model, ct);
+            var isTrainerAdded = await _trainerService.CreateTrainerAsync(model, ct);
             if (!isTrainerAdded)
             {
                 ModelState.AddModelError("", "Error happend while adding the trainer");
@@ -59,10 +64,10 @@ namespace MVC02.Controllers
         #region Edit
 
         [HttpGet]
-        public async Task<IActionResult> Edit([FromRoute] int id , CancellationToken ct = default!)
+        public async Task<IActionResult> Edit([FromRoute] int id, CancellationToken ct = default!)
         {
-          var model = await  _trainerService.GetTrainerToEditByIdAsync(id, ct);
-            if(model is null)
+            var model = await _trainerService.GetTrainerToEditByIdAsync(id, ct);
+            if (model is null)
             {
                 TempData["ErrorMessage"] = "No Trainer Found by this Id";
                 return RedirectToAction(nameof(Index));
@@ -72,7 +77,7 @@ namespace MVC02.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit([FromRoute] int id , EditTainerViewModel model , CancellationToken ct = default!)
+        public async Task<IActionResult> Edit([FromRoute] int id, EditTainerViewModel model, CancellationToken ct = default!)
         {
             if (!ModelState.IsValid) return View(model);
 
@@ -88,6 +93,47 @@ namespace MVC02.Controllers
 
         }
 
+        #endregion
+
+        #region Delete
+
+        [HttpGet]
+        public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken ct = default!)
+        {
+            var trainer =await _trainerService.GetTrainerDetailsByIdAsync(id, ct);
+
+            if (trainer is null)
+            {
+                TempData["ErrorMessage"] = "Trainer by this Id is Not Found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(trainer);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id,CancellationToken ct =default!)
+        {
+            var trainer = _trainerService.GetTrainerDetailsByIdAsync(id, ct);
+
+            if (trainer is null)
+            {
+                TempData["ErrorMessage"] = "Trainer by this Id is Not Found";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var result =await _trainerService.DeleteTrainerAsync(id, ct);
+            if (result)
+            {
+                TempData["SuccessMessage"] = "Trainer is Removed Successfully";
+                return RedirectToAction(nameof(Index));
+
+            }
+            TempData["ErrorMessage"] = "Trainer Failed to be Deleted!";
+            return RedirectToAction(nameof(Index));
+        }
         #endregion
 
     }
