@@ -139,7 +139,25 @@ namespace MVC02.Profiles
 
         private void SessionMapping()
         {
-            CreateMap<Session, SessionViewModel>();
+            CreateMap<Session, SessionViewModel>()
+            .ForMember(dest => dest.TimeRangeDisplay,
+            opt => opt.MapFrom(src =>
+        $"{src.StartDate:HH:mm tt} - {src.EndDate:HH:mm tt}")).
+        ForMember(dest=>dest.TrainerName,
+        opt=>opt.MapFrom(src=>src.Trainer.Name));
+
+            CreateMap<Session, SessionDetailsViewModel>().
+                ForMember(dest => dest.TimeRangeDisplay,
+            opt => opt.MapFrom(src =>
+        $"{src.StartDate:HH:mm tt} - {src.EndDate:HH:mm tt}")).
+         ForMember(dest => dest.TrainerName,
+        opt => opt.MapFrom(src => src.Trainer.Name));
+
+            CreateMap<UpdateSessionViewModel, Session>();
+            CreateMap<Session,UpdateSessionViewModel>();
+            CreateMap<CreateSessionViewModel, Session>();
+
+
         }
 
 

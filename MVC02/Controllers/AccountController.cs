@@ -16,7 +16,7 @@ namespace MVC02.Controllers
 
 
 
-        public AccountController(UserManager<ApplicationUser> userManager ,
+        public AccountController(UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signinManager,
             IMailService mailService)
         {
@@ -31,19 +31,19 @@ namespace MVC02.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model , CancellationToken ct = default!)
+        public async Task<IActionResult> Login(LoginViewModel model, CancellationToken ct = default!)
         {
             if (!ModelState.IsValid) return View(model);
 
             var user = await _UserManager.FindByEmailAsync(model.Email);
 
-            if(user is not null)
+            if (user is not null)
             {
                 var result = await _SigninManager.PasswordSignInAsync(user, model.Password, model.RememberMe, true);
 
-                    if (result.Succeeded) return RedirectToAction("Index","Home");
+                if (result.Succeeded) return RedirectToAction("Index", "Home");
 
-                    if(result.IsLockedOut)
+                if (result.IsLockedOut)
                 {
                     ModelState.AddModelError("", "Your Account is Locked Out , Try again Later");
                     return View(model);
@@ -58,7 +58,7 @@ namespace MVC02.Controllers
 
         #region LogOut
 
-        [HttpPost,ValidateAntiForgeryToken,Authorize]
+        [HttpPost, ValidateAntiForgeryToken, Authorize]
 
         public async Task<IActionResult> LogOut(CancellationToken ct = default!)
         {
@@ -80,28 +80,28 @@ namespace MVC02.Controllers
         [HttpGet]
         public IActionResult ForgetPassword() => View();
 
-        [HttpPost , ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
 
-        public async Task<IActionResult> ForgetPassword(ForgetPasswordViewModel model ,CancellationToken ct = default!)
+        public async Task<IActionResult> ForgetPassword(ForgetPasswordViewModel model, CancellationToken ct = default!)
         {
             if (!ModelState.IsValid) return View(model);
 
             var user = await _UserManager.FindByEmailAsync(model.Email);
 
-            if(user is not null)
+            if (user is not null)
             {
                 //url /action /controller / email+token / requestschema
                 var token = await _UserManager.GeneratePasswordResetTokenAsync(user);
 
-                var resetUrl = Url.Action("ResetPassword", "Account", 
-                    new { email = model.Email, token } , Request.Scheme);
+                var resetUrl = Url.Action("ResetPassword", "Account",
+                    new { email = model.Email, token }, Request.Scheme);
 
                 await _MailService.SendEmailAsync(new MailHelper.Email()
                 {
                     To = model.Email,
                     Subject = "Resest Your Password",
                     Body = EmailTemplate.ResetPassword(user.FirstName, resetUrl!)
-                } , ct);
+                }, ct);
 
             }
             return RedirectToAction(nameof(CheckYourInbox));
@@ -115,5 +115,55 @@ namespace MVC02.Controllers
 
         #endregion
 
+        #region resetPassword
+
+        [HttpGet]
+
+        public IActionResult ResetPassword(string email, string token)
+        {
+            if (email is null || token is null) return BadRequest();
+
+
+            return View(new ResetPasswordViewModel()
+            {
+                Email = email,
+                Token = token
+            });
+
+
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model, CancellationToken ct = default!)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            var user = await _UserManager.FindByEmailAsync(model.Email);
+
+            if (user is null)
+            {
+                RedirectToAction(nameof(Login));
+            }
+            else
+            {
+                var result = await _UserManager.ResetPasswordAsync(user, model.Token, model.NewPassword);
+                if (result.Succeeded)
+                {
+
+                    TempData["SuccessMessage"] = "-> Password Changed Successfully <- Please Login";
+                    RedirectToAction(nameof(Login));
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError("", error.Description);
+                }
+            }
+            return View(model);
+}
+
+        #endregion
+
+        
     }
 }
