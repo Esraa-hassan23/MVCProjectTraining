@@ -10,8 +10,8 @@
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
 
-        public int TimeRangeDisplay { get; set; }
-        public string Status => StartDate > DateTime.Now ? "UpComing" :
+        public string TimeRangeDisplay { get; set; } = default!;
+        public string Status => StartDate > DateTime.Now ? "Upcoming" :
             EndDate < DateTime.Now ? "Completed" : "Ongoing";
 
     }
