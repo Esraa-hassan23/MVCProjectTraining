@@ -11,7 +11,7 @@ namespace MVC02.Extensions
         public static async Task MigrateAndSeedAsync(this WebApplication app)
         {
             //seeding data registeration
-            var scope = app.Services.CreateScope();
+           using var scope = app.Services.CreateScope();
 
             var dbContext = scope.ServiceProvider.GetRequiredService<GymDbContext>();
 
